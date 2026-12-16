@@ -284,4 +284,19 @@ def trackingTimerRoutine(timedata):
         trackingTimer.stopClock()
       if runtime.isStarted('i01.neoPixel'):i01_neoPixel.clear()
 
+def keepAwake(data):
+  if runtime.isStarted('i01.pir') and i01.getConfig().pirWakeUp==1:
+    # don't restart the timer if the robot is already asleep
+    if runtime.isStarted('i01.fsm') and i01_fsm.getState()=="sleep":
+      return
+    sleepTimer.restartClock()
+
+if runtime.isStarted('i01.chatBot'):
+  i01_chatBot.addListener("publishRequest", python.name, "keepAwake")
+  i01_chatBot.addListener("publishResponse", python.name, "keepAwake")
+
+if runtime.isStarted('i01.mouth'):
+  i01_mouth.addListener("publishStartSpeaking", python.name, "keepAwake")
+  i01_mouth.addListener("publishEndSpeaking", python.name, "keepAwake")
+   
 print("sleepMode.py loaded")
